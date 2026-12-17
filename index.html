@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d2748">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="color-scheme" content="light"><meta name="description" content="SK Infoworks Business CRM">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css">
+<title>SK Infoworks | Business CRM 2.0</title>
+</head>
+<body>
+<div id="pin-screen" class="pin-screen">
+  <form id="auth-form" class="pin-card">
+    <div class="brand-mark">SK</div><p class="eyebrow">SK INFOWORKS</p><h1>Welcome back</h1>
+    <p class="muted">Sign in with your SK Infoworks CRM account.</p>
+    <label class="auth-label" for="auth-email">Email address</label>
+    <input id="auth-email" type="email" autocomplete="username" placeholder="you@company.com" required>
+    <label class="auth-label" for="auth-password">Password</label>
+    <input id="auth-password" type="password" autocomplete="current-password" placeholder="Your password" required>
+    <button id="auth-submit" class="primary full" type="submit">Sign in securely</button>
+    <p id="pin-hint" class="tiny muted">Use the account created in Supabase Authentication.</p>
+    <p id="pin-error" class="error" role="alert"></p>
+  </form>
+</div>
+<div id="app" class="app hidden">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-mark">SK</div><div><strong>SK Infoworks</strong><small>Business CRM</small></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav id="nav">
+    <button class="nav-item active" data-page="dashboard"><span>▦</span> Overview</button>
+    <button class="nav-item" data-page="clients"><span>♙</span> Clients</button>
+    <button class="nav-item" data-page="renewals"><span>↻</span> Renewals</button>
+    <button class="nav-item" data-page="vendors"><span>▤</span> Vendors</button>
+    <button class="nav-item" data-page="services"><span>▣</span> Services</button>
+    <button class="nav-item" data-page="finance"><span>₹</span> Financials</button>
+    <button class="nav-item" data-page="partners"><span>♧</span> Partners</button>
+    <button class="nav-item" data-page="expenses"><span>−</span> Expenses</button>
+    <button class="nav-item" data-page="profitability"><span>▥</span> Profit &amp; Analytics</button>
+    <button class="nav-item" data-page="reports"><span>▥</span> Reports</button>
+  </nav>
+  <div class="nav-label bottom-label">SYSTEM</div>
+  <button class="nav-item" data-page="data"><span>⇅</span> Data & Backup</button>
+  <button class="nav-item" data-page="settings"><span>⚙</span> Settings</button>
+  <div class="sidebar-foot"><span class="status-dot"></span> Supabase workspace <small>Authenticated access</small></div>
+</aside>
+<main class="main">
+<header class="topbar"><button id="mobile-menu" class="icon-btn" aria-label="Menu">☰</button><div><div class="crumb">Workspace / <strong id="page-crumb">Overview</strong></div><h2 id="page-title">Business overview</h2></div><div class="top-actions"><div class="today" id="today"></div><span id="auth-user-label" class="auth-user-label"></span><button id="sign-out" class="secondary small" type="button">Sign out</button><button class="avatar" title="Owner">SK</button></div></header>
+<section id="content" class="content"></section>
+<footer>SK Infoworks CRM <span>Independent development · Version 2.0 foundation</span></footer>
+</main>
+</div>
+<nav id="mobile-nav" class="mobile-nav hidden" aria-label="Primary navigation">
+  <button class="mobile-nav-item active" data-page="dashboard"><span>⌂</span><small>Home</small></button>
+  <button class="mobile-nav-item" data-page="clients"><span>♙</span><small>Clients</small></button>
+  <button class="mobile-nav-item" data-page="renewals"><span>↻</span><small>Renewals</small></button>
+  <button class="mobile-nav-item" data-page="finance"><span>₹</span><small>Finance</small></button>
+</nav>
+<div id="modal-root"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="supabase-auth.js"></script>
+<script src="supabase-clients.js"></script>
+<script src="supabase-masters.js"></script>
+<script src="supabase-renewals.js"></script>
+<script src="supabase-partners.js"></script>
+<script src="supabase-finance.js"></script>
+<script src="supabase-expenses.js"></script>
+<script src="supabase-backup.js"></script>
+<script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(error => console.warn('PWA offline cache registration failed:', error)));
+}
+</script>
+</body></html>

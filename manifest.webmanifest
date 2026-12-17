@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "SK Infoworks Business CRM 2.0",
+  "short_name": "SK CRM",
+  "description": "SK Infoworks business CRM workspace",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2f5fa",
+  "theme_color": "#0d2748",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
