@@ -1,0 +1,27 @@
+SK INFOWORKS CRM 2.0 — SUBSCRIPTION & PROFITABILITY UPDATE
+
+DEPLOY IN THIS ORDER
+1. Download a fresh cloud backup from CRM > Data & Backup.
+2. Open Supabase > SQL Editor and run this one migration:
+   supabase/migrations/20261217000100_subscription_pricing_and_dates.sql
+3. Confirm SQL reports Success.
+4. Upload the CONTENTS of this folder to the ROOT of the existing GitHub Pages repository (replace matching files). Do not upload as a nested folder.
+5. Keep the supplied supabase-config.js unchanged; it is copied from the current live deployment.
+6. Hard-refresh the CRM (Ctrl+Shift+R), sign in, then check Renewals and Profit & Analytics.
+
+INCLUDED
+- Preserves the current deployed client-to-renewal and service-to-client features.
+- Subscription start/end dates, user count, client/vendor per-user prices.
+- Recurring totals calculated as user count × per-user price.
+- One-time installation charge/cost excluded from recurring renewal totals and shown as one-time margin in the period matching subscription start date.
+- Profit & Analytics separates recorded cash profit from expected recurring renewal profit.
+- Actual cash profit uses client receipts, vendor payments, partner payments and Paid expenses in the selected date range.
+
+DATA SAFETY
+- SQL is additive; existing records and payment history are not deleted or reset.
+- Existing selling_price/vendor_cost totals are preserved; legacy records are treated as one user for backfill.
+- No test records are added. Existing Supabase project/config are retained.
+
+ACCOUNTING NOTE
+- Record actual installation receipts/payments in Financials to include them in actual cash profit. The separate installation margin is a booked one-time amount, not proof of cash collection.
+- Actual cash profit excludes taxes and any expenses/payments not recorded in CRM.

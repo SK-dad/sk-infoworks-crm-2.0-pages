@@ -12,7 +12,7 @@
   };
   async function list() {
     const { db, workspaceId } = context();
-    const { data, error } = await db.from('renewals').select(`id, client_id, service_id, renewal_date, billing_cycle, selling_price, vendor_cost, vendor_id, vendor_reference, notes, created_at, updated_at, clients(name, company), services(name), vendors(name), partner_costs(id, partner_id, calculation_type, calculation_base, rate, amount, notes, partners(name))`).eq('workspace_id', workspaceId).order('renewal_date', { ascending: true });
+    const { data, error } = await db.from('renewals').select(`id, client_id, service_id, renewal_date, service_start_date, service_end_date, billing_cycle, user_count, client_per_user_price, vendor_per_user_price, installation_charge, installation_cost, selling_price, vendor_cost, vendor_id, vendor_reference, notes, created_at, updated_at, clients(name, company), services(name), vendors(name), partner_costs(id, partner_id, calculation_type, calculation_base, rate, amount, notes, partners(name))`).eq('workspace_id', workspaceId).order('renewal_date', { ascending: true });
     if (error) throw new Error('Could not load cloud renewals: ' + error.message);
     return (data || []).map(r => ({ ...r, client_name: r.clients?.name || '—', company: r.clients?.company || '', service_name: r.services?.name || '—', vendor_name: r.vendors?.name || '—', partner: r.partner_costs?.[0] || null }));
   }
@@ -37,8 +37,13 @@
     if (!/^\d{4}-\d{2}-\d{2}$/.test(input.renewal_date)) throw new Error('Enter a valid renewal date.');
     const cycle = String(input.billing_cycle || 'Monthly');
     if (!['Monthly','Quarterly','Half-yearly','Yearly','One-time','Other'].includes(cycle)) throw new Error('Select a valid billing cycle.');
-    return { client_id: input.client_id, service_id: input.service_id, renewal_date: input.renewal_date, billing_cycle: cycle,
-      selling_price: money(input.selling_price), vendor_cost: money(input.vendor_cost || 0), vendor_id: input.vendor_id || null,
+    const users = Math.max(1, Math.floor(Number(input.user_count || 1)));
+    const clientUnit = money(input.client_per_user_price ?? input.selling_price);
+    const vendorUnit = money(input.vendor_per_user_price ?? input.vendor_cost ?? 0);
+    const validDate = v => !v || /^\d{4}-\d{2}-\d{2}$/.test(v);
+    if (!validDate(input.service_start_date) || !validDate(input.service_end_date)) throw new Error('Enter valid subscription start and end dates.');
+    if (input.service_start_date && input.service_end_date && input.service_end_date < input.service_start_date) throw new Error('Subscription end date cannot be before start date.');
+    return { client_id: input.client_id, service_id: input.service_id, renewal_date: input.renewal_date, service_start_date: input.service_start_date || null, service_end_date: input.service_end_date || null, billing_cycle: cycle, user_count: users, client_per_user_price: clientUnit, vendor_per_user_price: vendorUnit, installation_charge: money(input.installation_charge || 0), installation_cost: money(input.installation_cost || 0), selling_price: Math.round(clientUnit * users * 100) / 100, vendor_cost: Math.round(vendorUnit * users * 100) / 100, vendor_id: input.vendor_id || null,
       vendor_reference: String(input.vendor_reference || '').trim() || null, notes: String(input.notes || '').trim() || null };
   }
   async function savePartner(db, workspaceId, renewalId, input) {
