@@ -1,5 +1,5 @@
 /* SK Infoworks CRM PWA shell cache. Financials page uses workspace-scoped Supabase records. */
-const CACHE_NAME = 'skcrm-shell-v18-cloud-backup-stable-pagination';
+const CACHE_NAME = 'skcrm-shell-v20-monthly-profit-cashflow';
 const APP_SHELL = [
   './',
   './index.html',
@@ -8,7 +8,7 @@ const APP_SHELL = [
   './supabase-config.js',
   './supabase-auth.js',
   './supabase-clients.js',
-  './supabase-masters.js','./supabase-renewals.js','./supabase-partners.js','./supabase-finance.js','./supabase-expenses.js','./supabase-backup.js',
+  './supabase-masters.js','./supabase-renewals.js','./supabase-partners.js','./supabase-finance.js','./supabase-sales.js','./supabase-expenses.js','./supabase-backup.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png'

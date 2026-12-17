@@ -1,27 +1,35 @@
-SK INFOWORKS CRM 2.0 — SUBSCRIPTION & PROFITABILITY UPDATE
+SK INFOWORKS CRM 2.0 — FINANCIAL RULES UPDATE
+
+THIS PACKAGE IS BASED ON THE CURRENT LIVE-UPGRADE SOURCE.
 
 DEPLOY IN THIS ORDER
-1. Download a fresh cloud backup from CRM > Data & Backup.
-2. Open Supabase > SQL Editor and run this one migration:
-   supabase/migrations/20261217000100_subscription_pricing_and_dates.sql
-3. Confirm SQL reports Success.
-4. Upload the CONTENTS of this folder to the ROOT of the existing GitHub Pages repository (replace matching files). Do not upload as a nested folder.
-5. Keep the supplied supabase-config.js unchanged; it is copied from the current live deployment.
-6. Hard-refresh the CRM (Ctrl+Shift+R), sign in, then check Renewals and Profit & Analytics.
+1. Keep your downloaded cloud backup safely stored.
+2. In Supabase SQL Editor, run ONLY this new additive migration:
+   supabase/migrations/20261217000200_one_time_licence_sales.sql
+   The earlier 20261217000100_subscription_pricing_and_dates.sql migration has already been applied. DO NOT run it again.
+3. Confirm the new migration reports Success.
+4. Upload the contents of this package to the ROOT of the existing GitHub Pages repository, replacing matching app files. Do not upload as a nested folder.
+5. Keep supabase-config.js unchanged. It is included from the current live source; do not edit its contents.
+6. Wait for GitHub Pages deployment to finish, then hard-refresh (Ctrl+Shift+R) and sign in.
 
 INCLUDED
-- Preserves the current deployed client-to-renewal and service-to-client features.
-- Subscription start/end dates, user count, client/vendor per-user prices.
-- Recurring totals calculated as user count × per-user price.
-- One-time installation charge/cost excluded from recurring renewal totals and shown as one-time margin in the period matching subscription start date.
-- Profit & Analytics separates recorded cash profit from expected recurring renewal profit.
-- Actual cash profit uses client receipts, vendor payments, partner payments and Paid expenses in the selected date range.
+- Monthly per-user rates multiplied by subscription duration and user count.
+- Yearly recurring vendor cost uses 11 months; customer billing remains 12 months.
+- One-time products are not accepted as recurring renewals.
+- New workspace-scoped One-time Licence / Software Sales section under Profit & Analytics.
+- One-time sale margin is reported separately and excluded from recurring renewal forecast.
+- Actual cash profit includes the one-time sale receipt amount on its recorded receipt date.
+- Monthly Reports include recurring renewal billing and vendor/partner costs, one-time installation margin, one-time licence sales margin, recorded operating expenses, client receipts, vendor payments and net cash movement.
+- Monthly cash received includes renewal receipts from the payment ledger and one-time licence receipts on their recorded receipt date.
+- Selecting a future month shows renewals scheduled in that month as expected recurring business, separate from cash actually received.
+- Overall company result combines recurring margin, one-time installation margin, one-time licence margin and recorded operating expenses.
+- Existing client/service linking and existing cloud modules are retained.
+
+IMPORTANT LIMITATION
+One-time sale records currently store a cumulative amount received and one receipt date per sale. They are not yet connected to the immutable payments/reversal ledger and do not support multiple individually dated partial receipts or vendor-payment history. Do not treat this as a full transaction-by-transaction sales ledger. Existing renewal and vendor payment ledgers remain unchanged.
 
 DATA SAFETY
-- SQL is additive; existing records and payment history are not deleted or reset.
-- Existing selling_price/vendor_cost totals are preserved; legacy records are treated as one user for backfill.
-- No test records are added. Existing Supabase project/config are retained.
-
-ACCOUNTING NOTE
-- Record actual installation receipts/payments in Financials to include them in actual cash profit. The separate installation margin is a booked one-time amount, not proof of cash collection.
-- Actual cash profit excludes taxes and any expenses/payments not recorded in CRM.
+- The SQL migration is additive. It creates one new workspace-scoped table and policies; it does not delete or rewrite existing business/payment records.
+- Never run a restore/import using the downloaded JSON backup.
+- No test sales or customer records are included.
+- supabase-config.js is preserved unchanged.
