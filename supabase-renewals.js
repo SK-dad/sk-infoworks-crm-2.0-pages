@@ -36,14 +36,19 @@
     if (!input.renewal_date) throw new Error('Renewal date is required.');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(input.renewal_date)) throw new Error('Enter a valid renewal date.');
     const cycle = String(input.billing_cycle || 'Monthly');
-    if (!['Monthly','Quarterly','Half-yearly','Yearly','One-time','Other'].includes(cycle)) throw new Error('Select a valid billing cycle.');
+    if (!['Monthly','Quarterly','Half-yearly','Yearly','Other'].includes(cycle)) throw new Error('Select a valid billing cycle.');
     const users = Math.max(1, Math.floor(Number(input.user_count || 1)));
+    // Per-user prices are monthly rates. Annual vendor terms include one free month.
     const clientUnit = money(input.client_per_user_price ?? input.selling_price);
     const vendorUnit = money(input.vendor_per_user_price ?? input.vendor_cost ?? 0);
+    const cycleMonths = ({ Monthly: 1, Quarterly: 3, 'Half-yearly': 6, Yearly: 12, 'One-time': 1, Other: 1 })[cycle];
+    const vendorMonths = cycle === 'Yearly' ? 11 : cycleMonths;
+    const clientTotal = Math.round(clientUnit * users * cycleMonths * 100) / 100;
+    const vendorTotal = Math.round(vendorUnit * users * vendorMonths * 100) / 100;
     const validDate = v => !v || /^\d{4}-\d{2}-\d{2}$/.test(v);
     if (!validDate(input.service_start_date) || !validDate(input.service_end_date)) throw new Error('Enter valid subscription start and end dates.');
     if (input.service_start_date && input.service_end_date && input.service_end_date < input.service_start_date) throw new Error('Subscription end date cannot be before start date.');
-    return { client_id: input.client_id, service_id: input.service_id, renewal_date: input.renewal_date, service_start_date: input.service_start_date || null, service_end_date: input.service_end_date || null, billing_cycle: cycle, user_count: users, client_per_user_price: clientUnit, vendor_per_user_price: vendorUnit, installation_charge: money(input.installation_charge || 0), installation_cost: money(input.installation_cost || 0), selling_price: Math.round(clientUnit * users * 100) / 100, vendor_cost: Math.round(vendorUnit * users * 100) / 100, vendor_id: input.vendor_id || null,
+    return { client_id: input.client_id, service_id: input.service_id, renewal_date: input.renewal_date, service_start_date: input.service_start_date || null, service_end_date: input.service_end_date || null, billing_cycle: cycle, user_count: users, client_per_user_price: clientUnit, vendor_per_user_price: vendorUnit, installation_charge: money(input.installation_charge || 0), installation_cost: money(input.installation_cost || 0), selling_price: clientTotal, vendor_cost: vendorTotal, vendor_id: input.vendor_id || null,
       vendor_reference: String(input.vendor_reference || '').trim() || null, notes: String(input.notes || '').trim() || null };
   }
   async function savePartner(db, workspaceId, renewalId, input) {

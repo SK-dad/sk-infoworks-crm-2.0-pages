@@ -192,6 +192,19 @@ async function renderCloudRenewals(root){
     draw(rows);$('#cloud-renewal-search').oninput=e=>{const q=e.target.value.toLowerCase();draw(rows.filter(r=>[r.client_name,r.service_name,r.renewal_date,r.billing_cycle].some(v=>String(v||'').toLowerCase().includes(q))))};
   }catch(e){root.innerHTML=`<div class="page-intro"><div><h3>Renewals</h3><p class="error-text">${esc(e.message||'Could not load cloud renewals.')}</p></div><button class="secondary" id="renewal-retry">Retry</button></div>`;$('#renewal-retry').onclick=()=>renderCloudRenewals(root)}
 }
+function renewalMonthlyRate(record, unitField, totalField, months){
+ if(!record)return 0;
+ const users=Math.max(1,Number(record.user_count||1));
+ const stored=Number(record[unitField]||0);
+ const total=Number(record[totalField]||0);
+ if(!stored||!total)return stored;
+ const close=(a,b)=>Math.abs(a-b)<0.02;
+ // Older migration backfilled subscription totals per user into fields now labelled monthly rates.
+ // Detect that legacy shape and convert it for display; saving then normalizes the stored rate.
+ if(close(stored*users*months,total))return stored;
+ if(close(stored*users,total))return stored/months;
+ return stored;
+}
 function openCloudRenewal(record,opts){
  const option=(items,selected,placeholder)=>`<option value="">${placeholder}</option>`+items.filter(x=>x.status!=='Inactive').map(x=>`<option value="${esc(x.id)}" ${x.id===selected?'selected':''}>${esc(x.name)}</option>`).join('');
  const modal=document.createElement('div');modal.className='modal-backdrop';
@@ -203,8 +216,8 @@ function openCloudRenewal(record,opts){
  <div class="form-field"><label>Subscription end date</label><input class="field" type="date" name="service_end_date" value="${esc(record?.service_end_date||'')}"></div>
  <div class="form-field"><label>Number of users *</label><input class="field" type="number" min="1" step="1" name="user_count" required value="${esc(record?.user_count??1)}"></div>
  <div class="form-field"><label>Billing cycle</label><select class="field" name="billing_cycle">${['Monthly','Quarterly','Half-yearly','Yearly','Other'].map(x=>`<option ${x===(record?.billing_cycle||'Monthly')?'selected':''}>${x}</option>`).join('')}</select></div>
- <div class="form-field"><label>Client price per user / month (₹) *</label><input class="field" type="number" min="0" step="0.01" name="client_per_user_price" required value="${esc(record?.client_per_user_price??(Number(record?.selling_price||0)/Math.max(1,Number(record?.user_count||1))))}"></div>
- <div class="form-field"><label>Vendor cost per user / month (₹)</label><input class="field" type="number" min="0" step="0.01" name="vendor_per_user_price" value="${esc(record?.vendor_per_user_price??(Number(record?.vendor_cost||0)/Math.max(1,Number(record?.user_count||1))))}"></div>
+ <div class="form-field"><label>Client price per user / month (₹) *</label><input class="field" type="number" min="0" step="0.01" name="client_per_user_price" required value="${esc(record?renewalMonthlyRate(record,'client_per_user_price','selling_price',({Monthly:1,Quarterly:3,'Half-yearly':6,Yearly:12,Other:1})[record.billing_cycle]||1):0)}"></div>
+ <div class="form-field"><label>Vendor cost per user / month (₹)</label><input class="field" type="number" min="0" step="0.01" name="vendor_per_user_price" value="${esc(record?renewalMonthlyRate(record,'vendor_per_user_price','vendor_cost',record.billing_cycle==='Yearly'?11:(({Monthly:1,Quarterly:3,'Half-yearly':6,Other:1})[record.billing_cycle]||1)):0)}"></div>
  <div class="form-field"><label>One-time installation charge to client (₹)</label><input class="field" type="number" min="0" step="0.01" name="installation_charge" value="${esc(record?.installation_charge??0)}"></div>
  <div class="form-field"><label>One-time installation cost (₹)</label><input class="field" type="number" min="0" step="0.01" name="installation_cost" value="${esc(record?.installation_cost??0)}"></div>
  <div class="form-field" style="grid-column:1/-1"><small class="muted">Prices are monthly per-user rates. Client total = users × monthly rate × subscription months. Yearly vendor cost automatically uses 11 months (one free vendor month). Installation remains a separate one-time amount.</small></div>

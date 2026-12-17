@@ -33,3 +33,6 @@ DATA SAFETY
 - Never run a restore/import using the downloaded JSON backup.
 - No test sales or customer records are included.
 - supabase-config.js is preserved unchanged.
+
+
+Renewal edit-form correction (v3): legacy migrated per-user fields that contain subscription totals are detected and converted to true monthly per-user rates for display. Saving normalizes those fields while preserving the existing client billing total, vendor total (including the 11-month annual vendor term), and payment ledger. Service start/end dates remain optional.
