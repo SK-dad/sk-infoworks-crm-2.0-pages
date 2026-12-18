@@ -36,3 +36,13 @@ DATA SAFETY
 
 
 Renewal edit-form correction (v3): legacy migrated per-user fields that contain subscription totals are detected and converted to true monthly per-user rates for display. Saving normalizes those fields while preserving the existing client billing total, vendor total (including the 11-month annual vendor term), and payment ledger. Service start/end dates remain optional.
+
+CRM ORGANISATION + SALES/PROFIT TIMELINE UPDATE
+- Renewals workspace now presents two clear entry paths: Recurring subscription and One-time sale. One-time licence/software sales are listed alongside subscriptions for operational visibility but remain separate records and never enter recurring forecasts.
+- Dashboard renewal watch includes overdue renewals and renewals due within 30 days, sorted by renewal date (oldest/overdue first). The renewal metric opens that filtered list.
+- Monthly management result recognises installation margin in the month of the first recorded client receipt for the related renewal, rather than the subscription start month. Installation is excluded from future recurring forecasts.
+- One-time licence margin is recognised in the month recorded as received; one-time sale receipts are included in cash received for that receipt month.
+- Future monthly forecast contains recurring renewal billing less vendor cost and optional renewal-level partner cost only. No installation or one-time licence values are forecast.
+- The installation allocation is an approximation: current payment records do not separately identify the installation portion of a mixed subscription+installation receipt. The first receipt date is used as the recognition month. For precise partial receipts and split allocations, a dedicated installation payment ledger is a future schema enhancement.
+- Existing one-time sales store cumulative amount_received and one received_date, not a detailed multi-receipt ledger. Do not use the cumulative field to represent multiple receipt dates.
+- This update changes frontend source only; it does not alter existing Supabase customer, renewal, payment, or one-time-sales records. The existing one-time-sales migration must already be installed for the One-time sale option to work.
