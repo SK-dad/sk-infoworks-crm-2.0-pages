@@ -2,7 +2,7 @@
  * schema-aware restore RPC has been implemented and validated. RLS remains the data boundary. */
 (function () {
   'use strict';
-  const TABLES = ['clients','services','vendors','renewals','purchases','partners','partner_costs','expenses','payments','partner_payments'];
+  const TABLES = ['clients','services','vendors','renewals','purchases','partners','partner_costs','expenses','payments','partner_payments','one_time_sales','one_time_sale_payments'];
   function context() {
     const membership = window.SKAuth && window.SKAuth.membership;
     if (!membership) throw new Error('Your workspace session is not ready. Sign in again.');
