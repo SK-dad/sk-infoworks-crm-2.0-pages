@@ -1,14 +1,21 @@
-SK INFOWORKS CRM 2.0 — V26 VALIDATION
+SK INFOWORKS CRM 2.0 — V30 ENTRY OWNERSHIP VALIDATION
 
 PASS — All JavaScript files pass node --check.
-PASS — Existing finalboss static checks updated for unified one-time sale presentation.
-PASS — One-time sale receivables and vendor payables are rendered in existing Financials tables.
-PASS — Shared payment modal routes one-time client receipts and vendor payments to the existing one-time ledger RPC.
-PASS — One-time sale payment history and reversal actions are included in the shared payment history.
-PASS — Profit & Analytics combines renewals, one-time sales, installations and operating expenses in one company profit register.
-PASS — Reports combines renewals and one-time sales in one company profit register and monthly company-profit table.
-PASS — One-time sale receipts are included in actual client receipts and cash movement without being included in renewal forecasts.
-PASS — Existing one-time sale ledger, workspace RLS, backup coverage and SQL migrations retained unchanged.
+PASS — The one-time sale create action exists only on the Renewals page, below the recurring subscription action.
+PASS — Renewals lists saved one-time sales and provides edit and delete actions.
+PASS — Saving or editing a one-time sale refreshes the Renewals page; it does not navigate to Financials or create a recurring subscription.
+PASS — Financials has no one-time sale create or master-edit action.
+PASS — Financials retains client receipt and vendor payment recording, shared payment history and reversal handling for one-time sales.
+PASS — One-time sale deletion is workspace-scoped and blocked whenever any linked payment-ledger entry exists, preserving the immutable audit trail.
+PASS — Existing renewal, recurring forecast, monthly profit/cash, partner and backup/security static regression checks passed.
 PASS — supabase-config.js retained unchanged.
+PASS — Service-worker cache version bumped to v30.
 
-NOT VERIFIED — Live browser interaction and live Supabase data actions have not been executed from this package build.
+NOT VERIFIED — Live browser interaction and live Supabase actions have not been executed from this package build.
+
+V30 WORKFLOW
+- Create, edit and delete one-time sale master records only from Renewals > One-time sales & licences.
+- Financials is the payment-control area: record client receipts and vendor payments, inspect history, and reverse payments using the existing ledger.
+- A sale with payment-ledger entries cannot be deleted from the UI; the database's restrictive foreign key and this guard preserve the payment audit history.
+- One-time sales remain in combined receivable/payable/profit/reporting tables and remain excluded from recurring renewal forecasts.
+- No SQL migration or data reset is required for this frontend workflow correction.
