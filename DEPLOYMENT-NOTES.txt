@@ -35,3 +35,13 @@ VALIDATION
 
 ACCOUNTING NOTE
 - One-time sales are management records, not recurring subscriptions. They are excluded from renewal forecasts. Tax/statutory accounting and any costs not recorded in the CRM are outside this report.
+
+Reports integration update (v24):
+- All-time Reports now includes one-time sale value, purchase cost and margin separately.
+- Overall estimated result combines recurring renewal margin, one-time sale margin and operating expenses.
+- Client-wise business summary includes one-time sales and costs per client.
+- One-time sales have a dedicated report table with sale date, client, product, vendor, sale value, purchase cost, margin and outstanding balances.
+- Client account statements include one-time sale invoices and linked receipts/reversals.
+- Monthly statement continues to recognise one-time licence margin once in the sale month; cash receipts/vendor payments follow their actual ledger dates.
+- One-time sales remain excluded from recurring renewal forecasts.
+- Cache version bumped to v24 so the browser can load the updated report code.
