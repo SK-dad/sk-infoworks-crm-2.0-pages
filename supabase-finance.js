@@ -19,11 +19,19 @@
     const { db, workspaceId } = context();
     const [renewals, purchases] = await Promise.all([
       db.from('renewal_balances').select('id, workspace_id, client_id, service_id, renewal_date, billing_cycle, selling_price, vendor_cost, vendor_id, client_paid, client_due, payment_status, clients(name, company), services(name), vendors(name)').eq('workspace_id', workspaceId).order('renewal_date', { ascending: true }),
-      db.from('purchase_balances').select('id, workspace_id, vendor_id, invoice_no, invoice_date, due_date, amount, paid_amount, amount_due, payment_status, vendors(name)').eq('workspace_id', workspaceId).order('due_date', { ascending: true })
+      db.from('purchase_balances_with_renewal').select('id, workspace_id, vendor_id, renewal_id, invoice_no, invoice_date, due_date, amount, paid_amount, amount_due, payment_status, vendors(name)').eq('workspace_id', workspaceId).order('due_date', { ascending: true })
     ]);
     if (renewals.error) throw new Error('Could not load client receivables: ' + renewals.error.message);
     if (purchases.error) throw new Error('Could not load vendor payables: ' + purchases.error.message);
     return { renewals: renewals.data || [], purchases: purchases.data || [] };
+  }
+
+  async function linkPurchaseToRenewal(purchaseId, renewalId) {
+    const { db, workspaceId } = context();
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(purchaseId || ''))) throw new Error('Select a valid vendor invoice.');
+    if (renewalId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(renewalId))) throw new Error('Select a valid client renewal.');
+    const { error } = await db.from('purchases').update({ renewal_id: renewalId || null }).eq('workspace_id', workspaceId).eq('id', purchaseId);
+    if (error) throw new Error('Could not link vendor invoice to client renewal: ' + error.message);
   }
   async function listPayments() {
     const { db, workspaceId } = context();
@@ -100,5 +108,5 @@
     if (error) throw new Error('Partner payment reversal failed: ' + error.message);
     return data;
   }
-  window.SKFinance = Object.freeze({ listBalances, listPayments, options, record, reverse, listPartnerFinance, recordPartnerPayment, reversePartnerPayment });
+  window.SKFinance = Object.freeze({ listBalances, listPayments, options, record, reverse, linkPurchaseToRenewal, listPartnerFinance, recordPartnerPayment, reversePartnerPayment });
 })();

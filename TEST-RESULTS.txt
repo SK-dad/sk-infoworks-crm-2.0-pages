@@ -1,0 +1,25 @@
+SK INFOWORKS CRM 2.0 — FINAL BOSS UPGRADE
+
+STATIC VALIDATION — PASS
+- Node syntax check passed for every JavaScript file in the release.
+- Final Boss static assertions passed.
+- One-time sale client/vendor ledger UI wiring passed.
+- Partner payable and payment history wiring passed.
+- Tally on Cloud total/shared/dedicated user summaries, filtered dashboard drill-downs, ongoing subscription count and billing-cycle breakdown wiring passed.
+- Client renewal detail shows user count, renewal type, client monthly per-user rate and vendor monthly per-user rate.
+- Vendor purchase invoices support a workspace-scoped client-renewal link; payable table displays linked client/service and payment history context.
+- Profit & Analytics actual renewal receipts are transaction-based and show partial receipts/reversals by payment date.
+- Monthly statement calculation test passed: one-time sale margin is recognised in the sale month; dated client receipts and vendor payments are counted once in cash movement.
+- SQL static checks passed for additive one-time payment and purchase-to-renewal link migrations, workspace authorization/RLS, exact unique-match backfill and no destructive table operations.
+- Backup export includes one_time_sales and one_time_sale_payments.
+- index.html and service-worker file references all resolve.
+- ZIP CRC integrity passed.
+- supabase-config.js SHA-256 matches the previous v3 source exactly; configuration was not modified.
+
+NOT VERIFIED FROM THIS BUILD ENVIRONMENT
+- Execution of any not-yet-applied additive migration against the live Supabase project.
+- Live browser interaction with the authenticated production workspace.
+- Live financial reconciliation after migration.
+- Cross-workspace runtime isolation for the new ledger.
+
+Do not treat static validation as live production verification. Run the new additive migration once, then deploy and verify using the existing account. Do not reset or restore production data.
