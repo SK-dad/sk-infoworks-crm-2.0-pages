@@ -1,47 +1,37 @@
-SK INFOWORKS CRM 2.0 — FINAL BOSS CONSOLIDATED UPGRADE
+SK INFOWORKS CRM 2.0 — ONE-TIME SALES INTEGRATION CORRECTION
 
-SAFETY FIRST
-- This is an additive upgrade to the existing live CRM source, not a rebuild.
-- Do not restore or import any backup file.
-- Do not delete, reset, truncate, or re-seed any live tables.
-- Keep the current supabase-config.js file and its contents unchanged.
-- Existing client, renewal, purchase, payment, expense, partner and workspace records are retained.
+PURPOSE
+- This is a frontend-only correction to the existing live CRM.
+- It consolidates one-time licences and non-recurring product sales under Financials.
+- It does not rebuild the CRM or change existing customer, renewal, purchase, payment, expense, partner or workspace records.
 
-DATABASE MIGRATION
-1. Keep the latest downloaded cloud backup safely stored outside GitHub.
-2. The subscription pricing/date migration (20261217000100) and one-time sale base migration (20261217000200) are prior migrations. Do not run them again.
-3. Run ONLY the new additive migration: supabase/migrations/20261220000100_one_time_sales_payment_ledger.sql
-4. It adds vendor linkage, vendor paid balance, a one-time sale transaction ledger, RLS read policy and protected payment/reversal RPCs. It also backfills existing cumulative client receipts into opening ledger entries, without changing existing sale totals.
-5. Verify Supabase reports Success before deploying the frontend. If it reports an error, stop and share the exact error; do not run partial manual SQL edits.
+IMPORTANT DATABASE SAFETY
+- Do NOT run any SQL migration from this package for this frontend correction.
+- The one-time sale payment ledger and vendor-link migrations are included only as historical project references. They are not required again if the live CRM is already showing vendor, client receipt, vendor payment and history controls.
+- Do not restore a backup, reset tables, delete records, truncate data or change Supabase project settings.
+- Keep supabase-config.js unchanged.
 
-FRONTEND DEPLOYMENT
-1. Upload the contents of this package to the ROOT of the existing GitHub Pages repository (not as a nested folder).
-2. Replace matching application files only; preserve the existing repository and Supabase configuration.
-3. Do not upload any backup JSON or customer data.
-4. Wait for GitHub Pages Actions to finish, then hard-refresh (Ctrl+Shift+R) and sign in.
+WHAT CHANGED
+1. Renewals now contains recurring subscriptions only. One-time licences/products no longer appear as renewal records or duplicate sales panels.
+2. Financials has one consolidated One-time sales & licence purchases register with client, vendor, sale value, client receipts/due, vendor cost/paid/due, margin and management actions.
+3. Duplicate one-time receivable/payable tables were removed; the unified register is the single place to manage each sale.
+4. The global Record payment dialog now lets the user choose Recurring renewal/purchase or One-time sale/licence. It then lists the correct outstanding records and writes to the appropriate ledger.
+5. One-time client receipts and vendor payments remain separately dated, support partial payments and reversals, and are linked to the selected sale/client/vendor.
+6. Profit & Analytics lists all one-time sales regardless of the selected date range. The one-time margin KPI still counts only sales in the selected period. Receipt/payment transactions show their client, product and vendor and appear on their actual transaction dates.
+7. One-time sale margin is recognised in the sale month; one-time receipts and vendor payments affect cash movement on their payment dates. One-time sales remain excluded from recurring renewal forecasts.
+8. Service-worker cache updated to v23 so the browser fetches the corrected UI.
 
-INCLUDED
-- Existing recurring renewal entry and per-user monthly pricing logic retained.
-- Yearly recurring vendor cost continues to use 11 months; client billing uses 12 months.
-- Tally on Cloud user summary separates shared and dedicated users using the existing renewal service names and recorded service dates.
-- Partner page now includes renewal-linked partner payables and payment history; Financials retains payment and reversal controls.
-- Vendor purchase invoices can be linked to a client renewal. Exact unique vendor-reference matches are backfilled; unmatched invoices can be linked from the Financials vendor payables table. Payment history displays the linked client/service.
-- One-time sales can be linked to a client and vendor.
-- Client receipts and vendor payments for one-time sales are separate dated ledger transactions, support partial payments and have reversal entries.
-- One-time sale balances are shown separately from recurring renewals; one-time vendor cost is included in Financials payables.
-- Profit & Analytics and monthly Reports include one-time sale margins in the sale month and include actual receipts/vendor payments in cash movement on their payment dates. Actual renewal receipts are now displayed as dated ledger transactions (including partial receipts and reversals), separate from renewal forecasts.
-- One-time sales remain excluded from recurring renewal forecasts.
-- Cloud backup export now includes one_time_sales and one_time_sale_payments.
-- Service-worker cache version updated to v22-finalboss-corrections.
-- Dashboard Tally shared/dedicated user cards open correctly filtered renewal lists; ongoing subscription count is also shown. Client renewal history shows users, renewal type and client/vendor monthly per-user rates.
+DEPLOYMENT
+- Upload the contents of this package to the ROOT of the existing GitHub Pages repository, replacing matching frontend files.
+- Preserve the current supabase-config.js exactly. Do not upload customer data or backup files.
+- Commit to the existing main branch and wait for GitHub Pages Actions to finish.
+- Open the existing CRM and hard-refresh with Ctrl+Shift+R.
 
-DATA AND ACCOUNTING NOTES
-- Existing amount_received values are preserved and backfilled as a single historical opening receipt entry when the new migration is run. This avoids losing the previously recorded total while enabling future transaction-level receipts.
-- Existing sales have no vendor selected by default. Select the correct vendor on the sale record before recording a vendor payment.
-- Vendor payments cannot exceed the sale's recorded purchase cost; client receipts cannot exceed the sale amount. Reversals are separate entries and original payments remain in history.
-- Estimated/management profit recognises one-time sale margin in the sale month. Cash movement uses individually dated client receipts and vendor payments.
-- This is management reporting, not statutory accounting or tax reporting.
+VALIDATION
+- JavaScript syntax checks passed.
+- Final Boss static checks passed, including one-time ledger wiring, recurring forecast separation, monthly margin/cash no-double-count checks, and backup/security assertions.
+- ZIP integrity passed.
+- Live browser/Supabase reconciliation is not claimed by this package build; verify the displayed existing records after deployment.
 
-VALIDATION LIMITS
-- JavaScript syntax checks, static assertions and ZIP integrity can be run locally.
-- Live Supabase migration execution, browser UI interaction and live account reconciliation are not performed from this build environment. Do not interpret static checks as live production verification.
+ACCOUNTING NOTE
+- One-time sales are management records, not recurring subscriptions. They are excluded from renewal forecasts. Tax/statutory accounting and any costs not recorded in the CRM are outside this report.

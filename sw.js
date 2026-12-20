@@ -1,5 +1,5 @@
 /* SK Infoworks CRM PWA shell cache. Financials page uses workspace-scoped Supabase records. */
-const CACHE_NAME = 'skcrm-shell-v22-finalboss-corrections';
+const CACHE_NAME = 'skcrm-shell-v23-one-time-sales-integrated';
 const APP_SHELL = [
   './',
   './index.html',
