@@ -45,3 +45,13 @@ Reports integration update (v24):
 - Monthly statement continues to recognise one-time licence margin once in the sale month; cash receipts/vendor payments follow their actual ledger dates.
 - One-time sales remain excluded from recurring renewal forecasts.
 - Cache version bumped to v24 so the browser can load the updated report code.
+
+
+V26 UNIFIED ONE-TIME SALES INTEGRATION
+- One-time sale receivables are included in the existing Client receivables table with a One-time sale category.
+- One-time vendor costs are included in the existing Vendor payables table with blank invoice-only fields.
+- Client receipts, vendor payments, payment history and reversals use the shared Financials payment interface and the existing one-time sale ledger RPCs.
+- Profit & Analytics uses one Company profit register for renewals, one-time sales, installation margins and operating expenses; the separate one-time sales panel is removed.
+- Reports uses one Company profit register and a consolidated monthly company-profit table with a category column. One-time receipts are included in the shared actual client receipts table and monthly cash movement.
+- One-time sales remain excluded from all recurring renewal forecasts. No database migration is added in v26; the existing one-time sale tables and payment RPCs are retained.
+- The existing supabase-config.js file is unchanged.

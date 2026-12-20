@@ -1,21 +1,14 @@
-SK INFOWORKS CRM 2.0 — ONE-TIME SALES INTEGRATION CORRECTION
+SK INFOWORKS CRM 2.0 — V26 VALIDATION
 
-LOCAL VALIDATION: PASS
-- app.js JavaScript syntax: PASS
-- sw.js JavaScript syntax: PASS
-- All bundled JavaScript syntax checks: PASS
-- Final Boss static checks: PASS
-- One-time sale client/vendor ledger wiring: PASS
-- Global Record Payment dialog one-time sale routing: PASS
-- One-time sales consolidated Financials register: PASS
-- Profit & Analytics all-time one-time sale register: PASS
-- Recurring Renewals page excludes one-time sales: PASS
-- Partner payment history and Tally dashboard segments: PASS
-- Monthly one-time margin/cash no-double-count test: PASS
-- Additive migration, workspace security, legacy receipt backfill, backup coverage assertions: PASS
-- ZIP integrity: PASS
+PASS — All JavaScript files pass node --check.
+PASS — Existing finalboss static checks updated for unified one-time sale presentation.
+PASS — One-time sale receivables and vendor payables are rendered in existing Financials tables.
+PASS — Shared payment modal routes one-time client receipts and vendor payments to the existing one-time ledger RPC.
+PASS — One-time sale payment history and reversal actions are included in the shared payment history.
+PASS — Profit & Analytics combines renewals, one-time sales, installations and operating expenses in one company profit register.
+PASS — Reports combines renewals and one-time sales in one company profit register and monthly company-profit table.
+PASS — One-time sale receipts are included in actual client receipts and cash movement without being included in renewal forecasts.
+PASS — Existing one-time sale ledger, workspace RLS, backup coverage and SQL migrations retained unchanged.
+PASS — supabase-config.js retained unchanged.
 
-LIVE VALIDATION LIMITS
-- No live browser actions or Supabase queries were performed by this package build.
-- Existing live records are not modified by this frontend-only correction.
-- No database migration is required for this correction when the one-time sale payment ledger is already installed.
+NOT VERIFIED — Live browser interaction and live Supabase data actions have not been executed from this package build.
