@@ -19,7 +19,7 @@ WHAT CHANGED
 5. One-time client receipts and vendor payments remain separately dated, support partial payments and reversals, and are linked to the selected sale/client/vendor.
 6. Profit & Analytics lists all one-time sales regardless of the selected date range. The one-time margin KPI still counts only sales in the selected period. Receipt/payment transactions show their client, product and vendor and appear on their actual transaction dates.
 7. One-time sale margin is recognised in the sale month; one-time receipts and vendor payments affect cash movement on their payment dates. One-time sales remain excluded from recurring renewal forecasts.
-8. Service-worker cache updated to v23 so the browser fetches the corrected UI.
+8. Service-worker cache is versioned for each frontend correction so the browser fetches the corrected UI.
 
 DEPLOYMENT
 - Upload the contents of this package to the ROOT of the existing GitHub Pages repository, replacing matching frontend files.
@@ -47,6 +47,13 @@ Reports integration update (v24):
 - Cache version bumped to v24 so the browser can load the updated report code.
 
 
+V27 FINANCIAL ENTRY LOCATION AND MOBILE UI CORRECTION
+- The only create-sale entry point is Financials > Client receivables > Add one-time sale.
+- Profit & Analytics is read/report-only for one-time sales; its duplicate Add one-time sale button was removed.
+- The Financials action is compact and wraps cleanly on mobile without becoming a tall full-width button.
+- One-time sale rows remain in the same Client receivables and Vendor payables tables as renewals/purchases, with category labels and blank non-applicable fields.
+- No database or customer data changes.
+
 V26 UNIFIED ONE-TIME SALES INTEGRATION
 - One-time sale receivables are included in the existing Client receivables table with a One-time sale category.
 - One-time vendor costs are included in the existing Vendor payables table with blank invoice-only fields.
@@ -55,3 +62,10 @@ V26 UNIFIED ONE-TIME SALES INTEGRATION
 - Reports uses one Company profit register and a consolidated monthly company-profit table with a category column. One-time receipts are included in the shared actual client receipts table and monthly cash movement.
 - One-time sales remain excluded from all recurring renewal forecasts. No database migration is added in v26; the existing one-time sale tables and payment RPCs are retained.
 - The existing supabase-config.js file is unchanged.
+
+
+V27 VALIDATION SCOPE
+- JavaScript syntax and existing static regression checks passed.
+- Verified there is exactly one Add one-time sale control, located in Financials > Client receivables.
+- Verified Profit & Analytics contains no create-sale control and retains read-only one-time sale rows in the company profit register.
+- Live browser interaction and live Supabase data actions still require post-deployment verification.
