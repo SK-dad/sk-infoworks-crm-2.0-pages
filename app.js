@@ -535,11 +535,30 @@ async function openCloudPayment(initialDirection=null,initialTargetId=null,initi
     hint.textContent='Recurring payments update the linked renewal or purchase record.';
    }
    target.disabled=rows.length===0;modal.querySelector('#cloud-payment-save').disabled=rows.length===0;
-   amount.max=rows.length?(type.value==='one_time'?(dir.value==='in'?Number(rows[0].sale_amount)-Number(rows[0].amount_received||0):Number(rows[0].cost_amount)-Number(rows[0].vendor_paid_amount||0)):Number(dir.value==='in'?rows[0].client_due:rows[0].amount_due)).toFixed(2):'';
+   // Always derive the limit from the ACTUALLY SELECTED record. Using rows[0]
+   // here caused a valid larger balance to inherit the first row's smaller cap.
    if(initialTargetId&&rows.some(r=>String(r.id)===String(initialTargetId)))target.value=initialTargetId;
+   syncSelectedBalance(rows);
   }
-  type.onchange=()=>{initialTargetId=null;fill()};dir.onchange=()=>{initialTargetId=null;fill()};target.onchange=()=>{const r=(type.value==='one_time'?saleRows:(dir.value==='in'?options.renewals:options.purchases)).find(x=>String(x.id)===String(target.value));if(r)amount.max=Number(type.value==='one_time'?(dir.value==='in'?r.sale_amount-r.amount_received:r.cost_amount-r.vendor_paid_amount):(dir.value==='in'?r.client_due:r.amount_due)).toFixed(2)};fill();
-  modal.querySelector('#cloud-payment-form').onsubmit=async e=>{e.preventDefault();const submit=modal.querySelector('#cloud-payment-save');submit.disabled=true;submit.textContent='Saving…';try{const data=Object.fromEntries(new FormData(e.target));if(data.recordType==='one_time')await window.SKSales.recordPayment({saleId:data.targetId,direction:data.direction,amount:data.amount,paymentDate:data.paymentDate,reference:data.reference,notes:data.notes});else await window.SKFinance.record(data);modal.remove();await renderCloudFinance();}catch(err){alert(err.message||'Payment was not recorded.');submit.disabled=false;submit.textContent='Save payment';}};
+  function getSelectedDue(rows){
+   const r=rows.find(x=>String(x.id)===String(target.value));
+   if(!r)return 0;
+   if(type.value==='one_time')return Math.max(0,dir.value==='in'?Number(r.sale_amount||0)-Number(r.amount_received||0):Number(r.cost_amount||0)-Number(r.vendor_paid_amount||0));
+   return Math.max(0,Number(dir.value==='in'?r.client_due:r.amount_due)||0);
+  }
+  function syncSelectedBalance(rows){
+   const due=getSelectedDue(rows);
+   amount.max=due>0?due.toFixed(2):'0.00';
+   amount.setAttribute('aria-label',`Payment amount, maximum ${due.toFixed(2)} rupees`);
+   hint.textContent=due>0?`Selected record outstanding balance: ${money(due)}. You can record a partial payment up to this amount.`:'No outstanding balance is available for the selected record.';
+   if(amount.value&&Number(amount.value)>due)amount.value='';
+  }
+  function currentRows(){return type.value==='one_time'?saleRows:(dir.value==='in'?options.renewals:options.purchases)}
+  type.onchange=()=>{initialTargetId=null;fill()};dir.onchange=()=>{initialTargetId=null;fill()};target.onchange=()=>syncSelectedBalance(currentRows());fill();
+  modal.querySelector('#cloud-payment-form').onsubmit=async e=>{e.preventDefault();const submit=modal.querySelector('#cloud-payment-save');const data=Object.fromEntries(new FormData(e.target));const due=getSelectedDue(currentRows());const entered=Number(data.amount);
+   if(!Number.isFinite(entered)||entered<=0){alert('Enter a valid payment amount.');return;}
+   if(entered>due+0.0001){alert(`Payment exceeds the selected record's outstanding balance of ${money(due)}.`);return;}
+   submit.disabled=true;submit.textContent='Saving…';try{if(data.recordType==='one_time')await window.SKSales.recordPayment({saleId:data.targetId,direction:data.direction,amount:data.amount,paymentDate:data.paymentDate,reference:data.reference,notes:data.notes});else await window.SKFinance.record(data);modal.remove();await renderCloudFinance();}catch(err){alert(err.message||'Payment was not recorded.');submit.disabled=false;submit.textContent='Save payment';}};
  }catch(error){alert(error.message||'Unable to load payment options.');}
 }
 async function reverseCloudSalePayment(paymentId){

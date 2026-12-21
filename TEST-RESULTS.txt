@@ -19,3 +19,11 @@ V30 WORKFLOW
 - A sale with payment-ledger entries cannot be deleted from the UI; the database's restrictive foreign key and this guard preserve the payment audit history.
 - One-time sales remain in combined receivable/payable/profit/reporting tables and remain excluded from recurring renewal forecasts.
 - No SQL migration or data reset is required for this frontend workflow correction.
+
+Payment validation fix v31:
+- JavaScript syntax check: PASS.
+- Selected-record balance binding: PASS (amount max derived from selected target, not first list row).
+- Initial target selection and dropdown-change recalculation: PASS (static source assertions).
+- Pre-submit overpayment guard: PASS.
+- Existing database RPC validation retained: PASS (no SQL changes).
+- Live Supabase/browser test: NOT RUN; requires deployment and authenticated live session.

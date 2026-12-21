@@ -884,3 +884,13 @@ async function restoreBackup(file){
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
 // Supabase Auth is initialized above; no legacy local-PIN lock setup is used.
+
+
+PAYMENT VALIDATION FIX — v31
+- Fixed payment amount maximum being taken from the first dropdown row instead of the selected outstanding record.
+- The amount limit now recalculates after category/direction changes, initial target selection, and manual record selection.
+- The form validates the entered amount against the selected record balance before calling the existing database RPC.
+- Partial payments remain supported; overpayments are blocked. Database-side atomic balance validation remains in place.
+- No database migration is required for this frontend validation correction.
+- Service-worker cache version bumped to v31 so deployed browsers fetch the corrected app.js.
+- Existing Supabase configuration and all existing records are preserved.
