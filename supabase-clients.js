@@ -10,14 +10,17 @@
     if (!name) throw new Error('Client name is required.');
     const status = String(input.status || 'Active');
     if (!['Active', 'Inactive', 'Prospect'].includes(status)) throw new Error('Select a valid client status.');
+    const transitionStatus = String(input.transition_status || '').trim() || null;
+    const transitionStages = ['Demo', 'Approval Pending', 'Processing/In Transit', 'Converted to Active Subscription', 'Not Renewing', 'Cancelled'];
+    if (transitionStatus && !transitionStages.includes(transitionStatus)) throw new Error('Select a valid customer transition stage.');
     return { name, company: String(input.company || '').trim() || null,
       phone: String(input.phone || '').trim() || null,
       email: String(input.email || '').trim() || null,
-      status, notes: String(input.notes || '').trim() || null };
+      status, transition_status: transitionStatus, notes: String(input.notes || '').trim() || null };
   }
   async function list() {
     const { db, workspaceId } = context();
-    const { data, error } = await db.from('clients').select('id, name, company, phone, email, status, notes, created_at, updated_at')
+    const { data, error } = await db.from('clients').select('id, name, company, phone, email, status, transition_status, notes, created_at, updated_at')
       .eq('workspace_id', workspaceId).order('name', { ascending: true });
     if (error) throw new Error('Could not load cloud clients: ' + error.message);
     return data || [];

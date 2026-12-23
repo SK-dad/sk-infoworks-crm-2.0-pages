@@ -12,7 +12,7 @@
   };
   async function list() {
     const { db, workspaceId } = context();
-    const { data, error } = await db.from('renewals').select(`id, client_id, service_id, renewal_date, service_start_date, service_end_date, billing_cycle, user_count, client_per_user_price, vendor_per_user_price, installation_charge, installation_cost, selling_price, vendor_cost, vendor_id, vendor_reference, notes, created_at, updated_at, clients(name, company), services(name), vendors(name), partner_costs(id, partner_id, calculation_type, calculation_base, rate, amount, notes, partners(name))`).eq('workspace_id', workspaceId).order('renewal_date', { ascending: true });
+    const { data, error } = await db.from('renewals').select(`id, client_id, service_id, renewal_date, service_start_date, service_end_date, billing_cycle, subscription_months, renewal_type, parent_renewal_id, additional_user_billing_mode, user_count, client_per_user_price, vendor_per_user_price, installation_charge, installation_cost, selling_price, vendor_cost, vendor_id, vendor_reference, notes, created_at, updated_at, clients(name, company), services(name), vendors(name), partner_costs(id, partner_id, calculation_type, calculation_base, rate, amount, notes, partners(name))`).eq('workspace_id', workspaceId).order('renewal_date', { ascending: true });
     if (error) throw new Error('Could not load cloud renewals: ' + error.message);
     return (data || []).map(r => ({ ...r, client_name: r.clients?.name || '—', company: r.clients?.company || '', service_name: r.services?.name || '—', vendor_name: r.vendors?.name || '—', partner: r.partner_costs?.[0] || null }));
   }
@@ -36,19 +36,22 @@
     if (!input.renewal_date) throw new Error('Renewal date is required.');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(input.renewal_date)) throw new Error('Enter a valid renewal date.');
     const cycle = String(input.billing_cycle || 'Monthly');
-    if (!['Monthly','Quarterly','Half-yearly','Yearly','Other'].includes(cycle)) throw new Error('Select a valid billing cycle.');
+    if (!['Monthly','Quarterly','Half-yearly','Yearly','Custom','Other'].includes(cycle)) throw new Error('Select a valid billing cycle.');
     const users = Math.max(1, Math.floor(Number(input.user_count || 1)));
     // Per-user prices are monthly rates. Annual vendor terms include one free month.
     const clientUnit = money(input.client_per_user_price ?? input.selling_price);
     const vendorUnit = money(input.vendor_per_user_price ?? input.vendor_cost ?? 0);
-    const cycleMonths = ({ Monthly: 1, Quarterly: 3, 'Half-yearly': 6, Yearly: 12, 'One-time': 1, Other: 1 })[cycle];
+    const presetMonths = ({ Monthly: 1, Quarterly: 3, 'Half-yearly': 6, Yearly: 12, Other: 1 })[cycle];
+    const cycleMonths = cycle === 'Custom' ? Number(input.subscription_months) : presetMonths;
+    if (!Number.isInteger(cycleMonths) || cycleMonths < 1 || cycleMonths > 120) throw new Error('Enter a custom subscription duration between 1 and 120 months.');
     const vendorMonths = cycle === 'Yearly' ? 11 : cycleMonths;
     const clientTotal = Math.round(clientUnit * users * cycleMonths * 100) / 100;
     const vendorTotal = Math.round(vendorUnit * users * vendorMonths * 100) / 100;
     const validDate = v => !v || /^\d{4}-\d{2}-\d{2}$/.test(v);
     if (!validDate(input.service_start_date) || !validDate(input.service_end_date)) throw new Error('Enter valid subscription start and end dates.');
     if (input.service_start_date && input.service_end_date && input.service_end_date < input.service_start_date) throw new Error('Subscription end date cannot be before start date.');
-    return { client_id: input.client_id, service_id: input.service_id, renewal_date: input.renewal_date, service_start_date: input.service_start_date || null, service_end_date: input.service_end_date || null, billing_cycle: cycle, user_count: users, client_per_user_price: clientUnit, vendor_per_user_price: vendorUnit, installation_charge: money(input.installation_charge || 0), installation_cost: money(input.installation_cost || 0), selling_price: clientTotal, vendor_cost: vendorTotal, vendor_id: input.vendor_id || null,
+    if (input.renewal_type === 'additional_users' && !input.parent_renewal_id) throw new Error('Choose the existing subscription for the additional users.');
+    return { client_id: input.client_id, service_id: input.service_id, renewal_date: input.renewal_date, service_start_date: input.service_start_date || null, service_end_date: input.service_end_date || null, billing_cycle: cycle, subscription_months: cycleMonths, renewal_type: input.renewal_type === 'additional_users' ? 'additional_users' : 'subscription', parent_renewal_id: input.parent_renewal_id || null, additional_user_billing_mode: input.additional_user_billing_mode || null, user_count: users, client_per_user_price: clientUnit, vendor_per_user_price: vendorUnit, installation_charge: money(input.installation_charge || 0), installation_cost: money(input.installation_cost || 0), selling_price: clientTotal, vendor_cost: vendorTotal, vendor_id: input.vendor_id || null,
       vendor_reference: String(input.vendor_reference || '').trim() || null, notes: String(input.notes || '').trim() || null };
   }
   async function savePartner(db, workspaceId, renewalId, input) {
