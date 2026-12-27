@@ -33,6 +33,42 @@
     const { error } = await db.from('purchases').update({ renewal_id: renewalId || null }).eq('workspace_id', workspaceId).eq('id', purchaseId);
     if (error) throw new Error('Could not link vendor invoice to client renewal: ' + error.message);
   }
+
+  async function updatePurchaseRecord(id, input) {
+    const { db, workspaceId } = context();
+    const recordId = String(id || '').trim();
+    const vendorId = String(input.vendor_id || '').trim();
+    const renewalId = String(input.renewal_id || '').trim() || null;
+    const invoiceNo = String(input.invoice_no || '').trim();
+    const dueDate = String(input.due_date || '');
+    const total = Number(input.amount);
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    if (!uuid.test(recordId) || !uuid.test(vendorId) || (renewalId && !uuid.test(renewalId))) throw new Error('Select a valid vendor and linked client renewal.');
+    if (!Number.isFinite(total) || total < 0 || Math.round(total * 100) !== total * 100) throw new Error('Enter a valid purchase amount with up to two decimal places.');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) throw new Error('Enter a valid due date.');
+    const { data: current, error: readError } = await db.from('purchase_balances_with_renewal')
+      .select('id, amount, paid_amount').eq('workspace_id', workspaceId).eq('id', recordId).single();
+    if (readError || !current) throw new Error('Could not verify this purchase. No changes were made. ' + (readError?.message || 'Record not found.'));
+    if (total < Number(current.paid_amount || 0)) throw new Error('Purchase amount cannot be lower than payments already recorded.');
+    const { data: ledger, error: ledgerError } = await db.from('payments').select('id').eq('workspace_id', workspaceId).eq('purchase_id', recordId).limit(1);
+    if (ledgerError) throw new Error('Could not verify payment history. No changes were made. ' + ledgerError.message);
+    if (ledger?.length && Math.round(total * 100) !== Math.round(Number(current.amount || 0) * 100)) {
+      throw new Error('This purchase has payment history. Its amount is locked to protect the payment ledger.');
+    }
+    if (ledger?.length) {
+      const { data: original, error: originalError } = await db.from('purchases').select('vendor_id, renewal_id').eq('workspace_id', workspaceId).eq('id', recordId).single();
+      if (originalError || !original) throw new Error('Could not verify the original vendor/client link. No changes were made.');
+      if (String(original.vendor_id) !== vendorId || String(original.renewal_id || '') !== String(renewalId || '')) {
+        throw new Error('This purchase has payment history. Its vendor and client link are locked to preserve payment attribution.');
+      }
+    }
+    const { error } = await db.from('purchases').update({
+      vendor_id: vendorId, renewal_id: renewalId, invoice_no: invoiceNo || null,
+      due_date: dueDate, amount: total
+    }).eq('workspace_id', workspaceId).eq('id', recordId);
+    if (error) throw new Error('Purchase was not updated: ' + error.message);
+  }
+
   async function listPayments() {
     const { db, workspaceId } = context();
     const { data, error } = await db.from('payments')
@@ -108,5 +144,5 @@
     if (error) throw new Error('Partner payment reversal failed: ' + error.message);
     return data;
   }
-  window.SKFinance = Object.freeze({ listBalances, listPayments, options, record, reverse, linkPurchaseToRenewal, listPartnerFinance, recordPartnerPayment, reversePartnerPayment });
+  window.SKFinance = Object.freeze({ listBalances, listPayments, options, record, reverse, linkPurchaseToRenewal, updatePurchaseRecord, listPartnerFinance, recordPartnerPayment, reversePartnerPayment });
 })();
