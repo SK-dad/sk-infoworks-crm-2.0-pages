@@ -282,7 +282,7 @@ function openAdditionalUsersRenewal(rows,opts,root){
 function dashboard(d){
 const received=sumPaymentDirection(d.payments,'in'),paid=sumPaymentDirection(d.payments,'out');
 const clientDue=d.renewals.reduce((s,x)=>s+Math.max(0,Number(x.sellingPrice||0)-Number(x.clientPaid||0)),0)+(d.oneTimeSales||[]).reduce((s,x)=>s+Math.max(0,Number(x.sale_amount||0)-Number(x.amount_received||0)),0);
-const vendorDue=d.purchases.reduce((s,x)=>s+Math.max(0,Number(x.amount||0)-Number(x.paidAmount||0)),0)+(d.oneTimeSales||[]).reduce((s,x)=>s+Math.max(0,Number(x.cost_amount||0)-Number(x.vendor_paid_amount||0)),0);
+const vendorDue=d.purchases.reduce((s,x)=>s+Math.max(0,Number(x.amount||0)-Number(x.paidAmount||0)),0)+(d.oneTimeSales||[]).filter(x=>x.vendor_id).reduce((s,x)=>s+Math.max(0,Number(x.cost_amount||0)-Number(x.vendor_paid_amount||0)),0);
 const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),limit=new Date(today.getTime()+30*86400000);
 const todayISO=localDateISO();const upcoming=d.renewals.filter(x=>x.renewalDate&&!['Not Renewing','Cancelled'].includes(x.transitionStatus)&&(!x.serviceEndDate||x.serviceEndDate>=todayISO)).map(x=>({...x,_date:new Date(x.renewalDate+'T00:00:00')})).filter(x=>x._date<=limit).sort((a,b)=>a._date-b._date);
 const due=upcoming.length;
@@ -573,7 +573,7 @@ async function renderCloudFinance(){
   const netByDirection=(list,dir)=>list.filter(p=>p.direction===dir).reduce((n,p)=>n+(p.entry_type==='reversal'?-1:1)*Number(p.amount||0),0);
   const incoming=netByDirection(payments,'in')+netByDirection(salePayments,'in');
   const outgoing=netByDirection(payments,'out')+netByDirection(salePayments,'out');
-  const clientDue=renewals.reduce((n,r)=>n+Number(r.client_due||0),0)+sales.reduce((n,r)=>n+Math.max(0,Number(r.sale_amount||0)-Number(r.amount_received||0)),0),vendorDue=purchases.reduce((n,r)=>n+Number(r.amount_due||0),0)+sales.reduce((n,r)=>n+Math.max(0,Number(r.cost_amount||0)-Number(r.vendor_paid_amount||0)),0);
+  const clientDue=renewals.reduce((n,r)=>n+Number(r.client_due||0),0)+sales.reduce((n,r)=>n+Math.max(0,Number(r.sale_amount||0)-Number(r.amount_received||0)),0),vendorDue=purchases.reduce((n,r)=>n+Number(r.amount_due||0),0)+sales.filter(r=>r.vendor_id).reduce((n,r)=>n+Math.max(0,Number(r.cost_amount||0)-Number(r.vendor_paid_amount||0)),0);
   const reversed=new Set(payments.filter(p=>p.entry_type==='reversal').map(p=>p.reversal_of_payment_id));
   const purchaseById=new Map(purchases.map(x=>[String(x.id),x]));
   const history=[...payments].sort((a,b)=>String(b.payment_date||'').localeCompare(String(a.payment_date||''))||String(b.created_at||'').localeCompare(String(a.created_at||''))).map(p=>{
