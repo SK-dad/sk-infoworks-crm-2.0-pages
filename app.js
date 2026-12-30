@@ -540,6 +540,32 @@ async function renderCloudFinance(){
  try{
   const [balances,payments,partnerFinance,sales,salePayments]=await Promise.all([window.SKFinance.listBalances(),window.SKFinance.listPayments(),window.SKFinance.listPartnerFinance(),window.SKSales.list(),window.SKSales.listPayments()]);
   const renewals=balances.renewals||[], purchases=balances.purchases||[], renewalById=new Map(renewals.map(r=>[String(r.id),r])), partnerBalances=partnerFinance.balances||[], partnerPayments=partnerFinance.payments||[];
+  // Keep Financials Edit actions delegated from the persistent content root.
+  // The tables are rebuilt with innerHTML, so delegation survives every re-render.
+  root.__financeEditRecords={renewals,purchases};
+  if(!root.dataset.financeEditClickBound){
+   root.addEventListener('click',async event=>{
+    const button=event.target.closest('[data-fin-renewal-edit], [data-fin-purchase-edit]');
+    if(!button||!root.contains(button))return;
+    event.preventDefault();
+    if(button.disabled)return;
+    button.disabled=true;
+    try{
+     const records=root.__financeEditRecords||{};
+     if(button.hasAttribute('data-fin-renewal-edit')){
+      const record=(records.renewals||[]).find(r=>String(r.id)===String(button.dataset.finRenewalEdit));
+      if(!record)throw new Error('Renewal record not found. Refresh Financials and try again.');
+      await openCloudRenewalFromFinance(record);
+     }else{
+      const record=(records.purchases||[]).find(r=>String(r.id)===String(button.dataset.finPurchaseEdit));
+      if(!record)throw new Error('Vendor payable record not found. Refresh Financials and try again.');
+      await openCloudPurchaseEditor(record,renderCloudFinance);
+     }
+    }catch(error){alert(error.message||'Could not open the financial record editor.');}
+    finally{if(button.isConnected)button.disabled=false;}
+   });
+   root.dataset.financeEditClickBound='true';
+  }
   const netByDirection=(list,dir)=>list.filter(p=>p.direction===dir).reduce((n,p)=>n+(p.entry_type==='reversal'?-1:1)*Number(p.amount||0),0);
   const incoming=netByDirection(payments,'in')+netByDirection(salePayments,'in');
   const outgoing=netByDirection(payments,'out')+netByDirection(salePayments,'out');
@@ -577,10 +603,6 @@ async function renderCloudFinance(){
    root.innerHTML=`<div class="page-intro"><div><h3>${title}</h3><p>${description}</p><button type="button" class="text-action" id="clear-widget-filter">Clear filters · Show all Financials</button></div></div><section class="panel"><div class="panel-head"><div><h3>${title}</h3><p>${rows.length} unpaid ${isReceivable?'client':'vendor'} record(s), sorted by highest outstanding balance.</p></div></div><div class="table-wrap"><table class="data-table"><thead><tr>${headers}</tr></thead><tbody>${rows.map(r=>r.html).join('')||`<tr><td colspan="8" class="table-empty">No outstanding ${isReceivable?'client receivables':'vendor payables'} found.</td></tr>`}</tbody></table></div></section>`;
    $('#clear-widget-filter').onclick=()=>{dashboardIntent=null;renderCloudFinance()};
    root.querySelectorAll('[data-client-pay]').forEach(b=>b.onclick=()=>openCloudPayment('in',b.dataset.clientPay));
-  root.querySelectorAll('[data-fin-renewal-edit]').forEach(b=>b.onclick=()=>openCloudRenewalFromFinance(renewals.find(r=>String(r.id)===String(b.dataset.finRenewalEdit))));
-  root.querySelectorAll('[data-fin-purchase-edit]').forEach(b=>b.onclick=()=>openCloudPurchaseEditor(purchases.find(r=>String(r.id)===String(b.dataset.finPurchaseEdit)),renderCloudFinance));
-   root.querySelectorAll('[data-fin-renewal-edit]').forEach(b=>b.onclick=()=>openCloudRenewalFromFinance(renewals.find(r=>String(r.id)===String(b.dataset.finRenewalEdit))));
-   root.querySelectorAll('[data-fin-purchase-edit]').forEach(b=>b.onclick=()=>openCloudPurchaseEditor(purchases.find(r=>String(r.id)===String(b.dataset.finPurchaseEdit)),renderCloudFinance));
    root.querySelectorAll('[data-vendor-pay]').forEach(b=>b.onclick=()=>openCloudPayment('out',b.dataset.vendorPay));
    root.querySelectorAll('[data-fin-sale-receipt]').forEach(b=>b.onclick=()=>openOneTimeSalePayment(sales.find(x=>String(x.id)===String(b.dataset.finSaleReceipt)),'in',renderCloudFinance));
    root.querySelectorAll('[data-fin-sale-vendor-payment]').forEach(b=>b.onclick=()=>openOneTimeSalePayment(sales.find(x=>String(x.id)===String(b.dataset.finSaleVendorPayment)),'out',renderCloudFinance));
